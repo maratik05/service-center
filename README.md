@@ -64,6 +64,10 @@ mvn clean package
 java -jar target/service-center-1.0.0.jar --spring.profiles.active=postgres
 ```
 
+### Запуск двойным кликом (Windows)
+
+Файл `start.bat` в корне проекта запускает приложение в отдельном окне на `http://localhost:8080` с профилем PostgreSQL. Чтобы остановить — закройте это окно или нажмите `Ctrl+C`.
+
 ## Структура проекта
 
 ```text
