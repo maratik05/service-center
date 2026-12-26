@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header(active)">
+    <nav class="navbar">
+        <a class="brand" href="/">🔧 Сервисный центр <span>| учёт заказов</span></a>
+        <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" href="/">Дашборд</a>
+        <a class="nav-link" th:classappend="${active == 'orders'} ? 'active'" href="/orders">Заказы</a>
+        <a class="nav-link" th:classappend="${active == 'clients'} ? 'active'" href="/clients">Клиенты</a>
+        <a class="nav-link" th:classappend="${active == 'reports'} ? 'active'" href="/reports">Отчёты</a>
+    </nav>
+</header>
+</body>
+</html>

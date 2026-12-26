@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Отчёты — Сервисный центр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header('reports')}"></div>
+
+<main class="container">
+    <h1>Отчёты</h1>
+    <p class="subtitle">Три отчёта с настраиваемым периодом и выгрузкой в CSV (Excel)</p>
+
+    <div class="card">
+        <form method="get" action="/reports" class="filter-bar" style="margin:0">
+            <div class="field">
+                <label for="from">Период с</label>
+                <input id="from" type="date" name="from" th:value="${from}">
+            </div>
+            <div class="field">
+                <label for="to">Период по</label>
+                <input id="to" type="date" name="to" th:value="${to}">
+            </div>
+            <div class="field">
+                <label for="status">Статус (для отчёта 1)</label>
+                <select id="status" name="status">
+                    <option value="">Все статусы</option>
+                    <option th:each="s : ${statuses}" th:value="${s}"
+                            th:selected="${status != null and status == s}" th:text="${s.label}">Статус</option>
+                </select>
+            </div>
+            <button class="btn" type="submit">Сформировать</button>
+            <a class="btn secondary" href="/reports">Сбросить</a>
+        </form>
+    </div>
+
+    <!-- ОТЧЁТ 1 -->
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h2 style="margin:0">Отчёт 1. Реестр заказов за период</h2>
+            <a class="btn secondary small"
+               th:href="@{/reports/export/registry.csv(from=${from},to=${to},status=${status})}">⬇ Скачать CSV</a>
+        </div>
+        <p class="muted" style="margin:8px 0 14px">
+            Полный перечень заказов с фильтром по дате приёма и статусу, с итогами по количеству, выручке и среднему чеку.
+        </p>
+        <table>
+            <thead>
+            <tr>
+                <th>Номер</th><th>Дата приёма</th><th>Клиент</th><th>Устройство</th>
+                <th>Категория</th><th>Статус</th><th>Мастер</th><th>Дата выдачи</th><th class="num">Сумма, ₽</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${registry.orders()}">
+                <td th:text="${o.orderNumber}">SC-0001</td>
+                <td th:text="${#temporals.format(o.receivedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td th:text="${o.client.fullName}">Клиент</td>
+                <td th:text="${o.device}">Устройство</td>
+                <td th:text="${o.category.label}">Категория</td>
+                <td><span th:classappend="'badge ' + ${o.status.name()}" th:text="${o.status.label}" class="badge">Новый</span></td>
+                <td th:text="${o.master}">Мастер</td>
+                <td th:text="${o.completedAt != null ? #temporals.format(o.completedAt, 'dd.MM.yyyy') : '—'}">—</td>
+                <td class="num" th:text="${#numbers.formatDecimal(o.totalCost, 1, 2)}">0</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="8" th:text="'Всего заказов: ' + ${registry.orderCount()} + ' · Средний чек: ' + ${#numbers.formatDecimal(registry.averageCheck(), 1, 2)} + ' ₽'">Итого</td>
+                <td class="num" th:text="${#numbers.formatDecimal(registry.totalRevenue(), 1, 2)}">0</td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!-- ОТЧЁТ 2 -->
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h2 style="margin:0">Отчёт 2. Выручка по категориям устройств</h2>
+            <a class="btn secondary small"
+               th:href="@{/reports/export/categories.csv(from=${from},to=${to})}">⬇ Скачать CSV</a>
+        </div>
+        <p class="muted" style="margin:8px 0 14px">
+            Группировка неотменённых заказов по категориям: объём выручки, доля в общей выручке и средний чек.
+            Эти же данные использует круговая диаграмма на дашборде.
+        </p>
+        <table>
+            <thead>
+            <tr>
+                <th>Категория</th><th class="num">Заказов</th><th class="num">Выручка, ₽</th>
+                <th class="num">Доля, %</th><th class="num">Средний чек, ₽</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${categories}">
+                <td th:text="${r.category()}">Смартфон</td>
+                <td class="num" th:text="${r.orderCount()}">0</td>
+                <td class="num" th:text="${#numbers.formatDecimal(r.revenue(), 1, 2)}">0</td>
+                <td class="num" th:text="${r.sharePercent()} + '%'">0%</td>
+                <td class="num" th:text="${#numbers.formatDecimal(r.averageCheck(), 1, 2)}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ОТЧЁТ 3 -->
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h2 style="margin:0">Отчёт 3. Загрузка мастеров и сроки ремонта</h2>
+            <a class="btn secondary small"
+               th:href="@{/reports/export/masters.csv(from=${from},to=${to})}">⬇ Скачать CSV</a>
+        </div>
+        <p class="muted" style="margin:8px 0 14px">
+            Количество заказов по каждому мастеру, число открытых и выданных заказов, выручка и средний срок выполнения в днях.
+        </p>
+        <table>
+            <thead>
+            <tr>
+                <th>Мастер</th><th class="num">Всего заказов</th><th class="num">В работе</th>
+                <th class="num">Выдано</th><th class="num">Выручка, ₽</th><th class="num">Средний срок, дн</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${masters}">
+                <td th:text="${r.master()}">Мастер</td>
+                <td class="num" th:text="${r.totalOrders()}">0</td>
+                <td class="num" th:text="${r.openOrders()}">0</td>
+                <td class="num" th:text="${r.completedOrders()}">0</td>
+                <td class="num" th:text="${#numbers.formatDecimal(r.revenue(), 1, 2)}">0</td>
+                <td class="num" th:text="${r.avgRepairDays()}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer>Курсовая работа · Java / Spring Boot / PostgreSQL / Thymeleaf</footer>
+</body>
+</html>

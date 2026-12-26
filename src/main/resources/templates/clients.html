@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Клиенты — Сервисный центр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header('clients')}"></div>
+
+<main class="container">
+    <h1>Клиенты</h1>
+    <p class="subtitle">Справочник клиентов сервисного центра</p>
+
+    <div th:if="${message}" class="alert success" th:text="${message}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <div class="card">
+        <h2>Добавить клиента</h2>
+        <form th:action="@{/clients}" th:object="${clientForm}" method="post">
+            <div class="form-grid" style="grid-template-columns: 2fr 1fr auto">
+                <div class="field">
+                    <label for="fullName">ФИО</label>
+                    <input id="fullName" type="text" th:field="*{fullName}" placeholder="Иванов Алексей Сергеевич">
+                    <div class="err" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+                <div class="field">
+                    <label for="phone">Телефон</label>
+                    <input id="phone" type="text" th:field="*{phone}" placeholder="+7 (999) 123-45-67">
+                    <div class="err" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+                <div class="field">
+                    <button class="btn" type="submit">Добавить</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Список клиентов</h2>
+        <table>
+            <thead>
+            <tr><th>№</th><th>ФИО</th><th>Телефон</th><th>Действие</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c, iter : ${clients}">
+                <td th:text="${iter.count}">1</td>
+                <td th:text="${c.fullName}">ФИО</td>
+                <td th:text="${c.phone}">Телефон</td>
+                <td>
+                    <form th:action="@{/clients/{id}/delete(id=${c.id})}" method="post"
+                          onsubmit="return confirm('Удалить клиента?')">
+                        <button class="btn danger small" type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer>Курсовая работа · Java / Spring Boot / PostgreSQL / Thymeleaf</footer>
+</body>
+</html>

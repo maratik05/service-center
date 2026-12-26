@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Дашборд — Сервисный центр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header('dashboard')}"></div>
+
+<main class="container">
+    <h1>Дашборд сервисного центра</h1>
+    <p class="subtitle">Сводка по всем заказам, динамика выручки и структура ремонтов по категориям устройств</p>
+
+    <div class="grid-kpi">
+        <div class="kpi">
+            <div class="label">Всего заказов</div>
+            <div class="value" th:text="${summary.totalOrders()}">0</div>
+        </div>
+        <div class="kpi amber">
+            <div class="label">Открытые заказы</div>
+            <div class="value" th:text="${summary.openOrders()}">0</div>
+        </div>
+        <div class="kpi teal">
+            <div class="label">Выручка, ₽</div>
+            <div class="value" th:text="${#numbers.formatDecimal(summary.revenue(), 1, 2)}">0</div>
+        </div>
+        <div class="kpi blue">
+            <div class="label">Средний чек, ₽</div>
+            <div class="value" th:text="${#numbers.formatDecimal(summary.averageCheck(), 1, 2)}">0</div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>График 1. Динамика выручки по месяцам</h2>
+            <div th:utext="${barChart}"></div>
+        </div>
+        <div class="card">
+            <h2>График 2. Структура выручки по категориям</h2>
+            <div th:utext="${donutChart}"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Последние заказы</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Номер</th><th>Дата</th><th>Клиент</th><th>Устройство</th>
+                <th>Категория</th><th>Мастер</th><th>Статус</th><th class="num">Сумма, ₽</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${summary.recentOrders()}">
+                <td th:text="${o.orderNumber}">SC-0001</td>
+                <td th:text="${#temporals.format(o.receivedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td th:text="${o.client.fullName}">Иванов</td>
+                <td th:text="${o.device}">iPhone</td>
+                <td th:text="${o.category.label}">Смартфон</td>
+                <td th:text="${o.master}">Мастер</td>
+                <td><span th:classappend="'badge ' + ${o.status.name()}" th:text="${o.status.label}" class="badge">Новый</span></td>
+                <td class="num" th:text="${#numbers.formatDecimal(o.totalCost, 1, 2)}">0</td>
+            </tr>
+            </tbody>
+        </table>
+        <p style="margin-top:14px"><a class="btn" href="/orders">Все заказы →</a>
+           <a class="btn secondary" href="/reports">Перейти к отчётам →</a></p>
+    </div>
+</main>
+<footer>Курсовая работа · Java / Spring Boot / PostgreSQL / Thymeleaf</footer>
+</body>
+</html>
